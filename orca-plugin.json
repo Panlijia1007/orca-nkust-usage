@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "nkust-usage",
+  "name": "NKUST iAI Usage",
+  "version": "0.2.0",
+  "description": "在狀態列與面板顯示 NKUST iAI 今日 API 花費、每日額度進度條，以及距離每天 08:00 重置的倒數；點狀態列直接開啟用量網頁。非官方外掛。",
+  "author": { "name": "Panlijia1007", "url": "https://github.com/Panlijia1007" },
+  "repository": "https://github.com/Panlijia1007/orca-nkust-usage",
+  "license": "MIT",
+  "engines": { "orca": ">=1.4.300" },
+  "pluginApi": 1,
+  "main": "main.mjs",
+  "contributes": {
+    "commands": [
+      { "id": "refresh", "title": "NKUST: 重新整理用量" },
+      { "id": "openUsage", "title": "NKUST: 開啟用量網頁" }
+    ],
+    "statusBarItems": [
+      {
+        "id": "usage",
+        "text": "NKUST …",
+        "icon": "gauge",
+        "tooltip": "NKUST iAI 今日用量（點擊開啟用量網頁）",
+        "command": "openUsage"
+      }
+    ],
+    "panels": [
+      { "id": "usage", "title": "NKUST 用量", "icon": "gauge", "entry": "panel.tsx", "ui": "components" }
+    ]
+  },
+  "capabilities": []
+}
