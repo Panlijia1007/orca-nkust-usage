@@ -5,6 +5,10 @@
 > 非官方外掛，與國立高雄科技大學無隸屬或背書關係。
 > Unofficial community plugin; not affiliated with or endorsed by NKUST.
 
+> ⚠️ **只適用於國立高雄科技大學（NKUST）的學生與教職員。**
+> 本外掛查詢的是高雄科技大學 iAI 平台（`www.iai.nkust.edu.tw`），需要校方核發的 `IAI_API_KEY`。**不是 NKUST 的使用者安裝後無法使用。**
+> **For National Kaohsiung University of Science and Technology (NKUST) users only.** It reads the NKUST iAI platform and needs an API key issued by the university; it does nothing useful for anyone else.
+
 ## 功能
 
 - **狀態列**：`NKUST $12.06/12 101% · 4時 30分`（已花費 / 每日額度、百分比、距離重置）。80% 變黃、100% 變紅。**點一下直接開啟 [NKUST 用量網頁](https://www.iai.nkust.edu.tw/new/app/usage)**。
@@ -29,7 +33,7 @@ orca plugin install Panlijia1007/orca-nkust-usage
 
 ## 運作方式與隱私
 
-- 每 5 分鐘對 `https://www.iai.nkust.edu.tw/aihub/v1/embeddings` 送一個極小的請求（約 0.00000001 美元）。未超額時從回應標頭 `x-litellm-key-spend` 取得已花費；超額時伺服器會拒絕請求，外掛從錯誤訊息解析 `Spend` 與 `Budget`。
+- 每 5 分鐘對 `https://www.iai.nkust.edu.tw/aihub/v1/embeddings` 送一個極小的請求（約 0.00000001 美元）。未超額時從回應標頭 `x-litellm-key-spend` 取得金鑰的累計花費（不會歸零），再減去當天 08:00 起算時記下的基準值（存在本機 `data/baseline.json`）得到今日花費；超額時伺服器會拒絕請求，外掛從錯誤訊息解析 `Spend` 與 `Budget`。
 - 該錯誤訊息含帳號名稱。外掛**只取兩個數字**，不儲存、不記錄、不顯示整段內容。
 - API Key 只會送往 `www.iai.nkust.edu.tw`。沒有追蹤、沒有分析、沒有其他網路連線。
 - 倒數每分鐘在本機重算，不需要網路。

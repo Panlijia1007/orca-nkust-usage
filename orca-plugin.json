@@ -5,7 +5,7 @@
   "id": "nkust-usage",
   "name": "NKUST iAI Usage",
   "version": "0.2.0",
-  "description": "在狀態列與面板顯示 NKUST iAI 今日 API 花費、每日額度進度條，以及距離每天 08:00 重置的倒數；點狀態列直接開啟用量網頁。非官方外掛。",
+  "description": "【僅限高雄科技大學 NKUST 學生使用】在狀態列與面板顯示 NKUST iAI 今日 API 花費、每日額度進度條，以及距離每天 08:00 重置的倒數；點狀態列直接開啟用量網頁。非官方外掛；非 NKUST 使用者無法使用。",
   "author": { "name": "Panlijia1007", "url": "https://github.com/Panlijia1007" },
   "repository": "https://github.com/Panlijia1007/orca-nkust-usage",
   "license": "MIT",
