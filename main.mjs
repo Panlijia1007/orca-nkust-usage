@@ -1,5 +1,25 @@
 import { execFile } from 'node:child_process'
-import { USAGE_URL, formatStatus, probe, view } from './usage.mjs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { USAGE_URL, applyBaseline, formatStatus, probe, view } from './usage.mjs'
+
+const BASELINE_FILE = resolve(dirname(fileURLToPath(import.meta.url)), 'data/baseline.json')
+
+function loadBaseline() {
+  try {
+    return JSON.parse(readFileSync(BASELINE_FILE, 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+function saveBaseline(b) {
+  try {
+    mkdirSync(dirname(BASELINE_FILE), { recursive: true })
+    writeFileSync(BASELINE_FILE, JSON.stringify(b))
+  } catch {}
+}
 
 const PROBE_MS = 5 * 60 * 1000 // ask the API
 const TICK_MS = 60 * 1000 // redraw the reset countdown; no network
@@ -20,6 +40,7 @@ export default function activate(orca) {
   let last = null
   let inflight = null
   let sig = ''
+  let baseline = loadBaseline()
 
   // Redraws the status bar item and any open panel from the last reading. Cheap: no network.
   const paint = async () => {
@@ -35,7 +56,10 @@ export default function activate(orca) {
   const refresh = () => {
     inflight ??= probe()
       .then((r) => {
-        last = r
+        const a = applyBaseline(r, baseline)
+        if (a.baseline !== baseline) saveBaseline(a.baseline)
+        baseline = a.baseline
+        last = a.reading
         return paint()
       })
       .finally(() => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { formatCountdown, formatStatus, nextReset, parseBody, view } from '../usage.mjs'
+import { applyBaseline, dayStart, formatCountdown, formatStatus, nextReset, parseBody, view } from '../usage.mjs'
 
 const utc = (iso) => Date.parse(iso)
 
@@ -69,4 +69,26 @@ test('view reports loading and error states', () => {
   assert.equal(v.state, 'error')
   assert.equal(v.error, 'boom')
   assert.equal(formatStatus({ ok: false, error: 'boom', fetchedAt: 5 }).text, 'NKUST ?')
+})
+
+test('applyBaseline reports spend since the day began, not the running total', () => {
+  const t1 = utc('2026-12-21T00:30:00Z')
+  const a = applyBaseline({ ok: true, spend: 17.5, budget: 12, over: false, fetchedAt: t1 }, null, t1)
+  assert.equal(a.reading.spend, 0)
+  assert.deepEqual(a.baseline, { day: dayStart(t1), spend: 17.5 })
+  const t2 = utc('2026-12-21T05:00:00Z')
+  const b = applyBaseline({ ok: true, spend: 19, budget: 12, over: false, fetchedAt: t2 }, a.baseline, t2)
+  assert.equal(b.reading.spend, 1.5)
+})
+
+test('applyBaseline starts a new baseline after the reset and ignores errors and over-budget readings', () => {
+  const old = { day: utc('2026-12-21T00:00:00Z'), spend: 17.5 }
+  const t = utc('2026-12-22T00:10:00Z')
+  const a = applyBaseline({ ok: true, spend: 20, budget: 12, over: false, fetchedAt: t }, old, t)
+  assert.equal(a.reading.spend, 0)
+  assert.equal(a.baseline.spend, 20)
+  const over = { ok: true, spend: 12.06, budget: 12, over: true, fetchedAt: t }
+  assert.equal(applyBaseline(over, old, t).reading, over)
+  const err = { ok: false, error: 'x', fetchedAt: t }
+  assert.equal(applyBaseline(err, old, t).reading, err)
 })

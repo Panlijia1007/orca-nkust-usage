@@ -71,6 +71,25 @@ export function nextReset(now = Date.now()) {
   return today > now ? today : today + DAY
 }
 
+/** Start of the budget day that contains `now`, in ms since the epoch. */
+export function dayStart(now = Date.now()) {
+  return nextReset(now) - DAY
+}
+
+/**
+ * `x-litellm-key-spend` is a running total that never resets; the school's page shows spend since
+ * the last reset. So the day's spend is the header minus the value seen when the day began.
+ * `baseline` is `{ day, spend }`, kept by the caller. The first reading of a new day becomes the
+ * baseline, which undercounts only what was spent before this plugin first looked that day.
+ * Over-budget readings come from the error body and are returned untouched.
+ */
+export function applyBaseline(reading, baseline, now = Date.now()) {
+  if (!reading.ok || reading.over) return { reading, baseline }
+  const day = dayStart(now)
+  const base = baseline?.day === day && baseline.spend <= reading.spend ? baseline : { day, spend: reading.spend }
+  return { reading: { ...reading, spend: reading.spend - base.spend }, baseline: base }
+}
+
 /** "1天 16時", "4時 35分", "41分": the same style Orca uses for its own usage rows. */
 export function formatCountdown(ms) {
   const minutes = Math.max(0, Math.ceil(ms / MINUTE))
